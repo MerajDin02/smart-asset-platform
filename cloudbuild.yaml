@@ -1,0 +1,55 @@
+substitutions:
+  _REGION: us-central1
+  _REPO: smart-asset-repo
+  _BUCKET: REPLACE_IN_TRIGGER
+  _SQL_INSTANCE: REPLACE_IN_TRIGGER
+  _GEMINI_MODEL: gemini-3.5-flash-lite
+options:
+  logging: CLOUD_LOGGING_ONLY
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ['build','-f','app-processor/Dockerfile','-t','${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/app-processor:$COMMIT_SHA','.']
+  - name: gcr.io/cloud-builders/docker
+    args: ['run','--rm','${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/app-processor:$COMMIT_SHA','php','/var/www/html/tests/test.php']
+  - name: gcr.io/cloud-builders/docker
+    args: ['build','-f','ai-worker/Dockerfile','-t','${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/ai-worker:$COMMIT_SHA','.']
+  - name: gcr.io/cloud-builders/docker
+    args: ['push','${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/app-processor:$COMMIT_SHA']
+  - name: gcr.io/cloud-builders/docker
+    args: ['push','${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/ai-worker:$COMMIT_SHA']
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ai-worker
+      - '--image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/ai-worker:$COMMIT_SHA'
+      - '--region=${_REGION}'
+      - '--service-account=asset-pipeline-sa@$PROJECT_ID.iam.gserviceaccount.com'
+      - '--add-cloudsql-instances=${_SQL_INSTANCE}'
+      - '--set-env-vars=ENV_MODE=CLOUD,GCP_PROJECT_ID=$PROJECT_ID,GCP_LOCATION=${_REGION},GCS_BUCKET_NAME=${_BUCKET},DB_HOST=/cloudsql/${_SQL_INSTANCE},DB_NAME=smart_assets,DB_USER=assetapp,GEMINI_LOCATION=global,GEMINI_MODEL=${_GEMINI_MODEL}'
+      - '--set-secrets=DB_PASS=asset-db-password:latest'
+      - '--no-allow-unauthenticated'
+      - '--timeout=540'
+      - '--concurrency=1'
+      - '--max-instances=2'
+      - '--memory=512Mi'
+      - '--quiet'
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - app-processor
+      - '--image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/app-processor:$COMMIT_SHA'
+      - '--region=${_REGION}'
+      - '--service-account=asset-pipeline-sa@$PROJECT_ID.iam.gserviceaccount.com'
+      - '--add-cloudsql-instances=${_SQL_INSTANCE}'
+      - '--set-env-vars=ENV_MODE=CLOUD,GCP_PROJECT_ID=$PROJECT_ID,GCP_LOCATION=${_REGION},GCS_BUCKET_NAME=${_BUCKET},DB_HOST=/cloudsql/${_SQL_INSTANCE},DB_NAME=smart_assets,DB_USER=assetapp,GEMINI_LOCATION=global,GEMINI_MODEL=${_GEMINI_MODEL}'
+      - '--set-secrets=DB_PASS=asset-db-password:latest,DEMO_PASSWORD=asset-demo-password:latest'
+      - '--allow-unauthenticated'
+      - '--timeout=300'
+      - '--max-instances=2'
+      - '--memory=512Mi'
+      - '--quiet'
+timeout: 1800s

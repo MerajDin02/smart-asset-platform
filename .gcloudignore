@@ -1,0 +1,11 @@
+.gcloudignore
+.git
+.gitignore
+.env
+.env.*
+*.pem
+*.key
+*gcp-key*.json
+*credentials*.json
+vendor
+screenshots

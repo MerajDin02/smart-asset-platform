@@ -1,0 +1,9 @@
+.git
+vendor
+.env
+.env.*
+*.pem
+*.key
+*gcp-key*.json
+*credentials*.json
+screenshots

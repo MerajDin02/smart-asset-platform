@@ -1,0 +1,23 @@
+{
+  "name": "student/smart-asset-platform",
+  "type": "project",
+  "require": {
+    "php": "^8.3",
+    "ext-pdo": "*",
+    "ext-pdo_pgsql": "*",
+    "ext-fileinfo": "*",
+    "ext-mbstring": "*",
+    "google/cloud-storage": "^2.6",
+    "google/cloud-ai-platform": "^1.67",
+    "google/cloud-pubsub": "^2.24",
+    "google/auth": "^1.0",
+    "guzzlehttp/guzzle": "^7.0"
+  },
+  "config": {
+    "sort-packages": true,
+    "optimize-autoloader": true,
+    "platform": {
+      "php": "8.3.0"
+    }
+  }
+}

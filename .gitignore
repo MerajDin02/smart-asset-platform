@@ -1,0 +1,10 @@
+/vendor/
+/.env
+/.env.*
+!/.env.example
+*.pem
+*.key
+*gcp-key*.json
+*credentials*.json
+/application_default_credentials.json
+/storage/
