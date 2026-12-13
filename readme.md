@@ -1,6 +1,6 @@
 # Multimodal Smart Asset Management Platform
 
-Student: [your name] | Course: [course] | Live URL: [your Cloud Run URL]
+Student: Meraj Din | Course: CIS 3100 | Live URL: https://app-processor-gxcos7xfxq-uc.a.run.app
 
 ## Overview
 PHP 8.3, Bootstrap, jQuery, PostgreSQL 16 with pgvector, Docker Compose, Google Cloud Storage, Pub/Sub, Vertex AI, Cloud SQL, Cloud Run and Cloud Build. An upload is queued, processed asynchronously, and displayed with a summary, JSON metadata and ranked search results.
@@ -26,14 +26,11 @@ The assets table stores status, summary, JSONB metadata, 768-dimensional text an
 ## Security and limitations
 Non-root runtime, MIME validation, upload size limits, prepared statements, escaped UI rendering, private worker, bucket-scoped IAM, Secret Manager, authenticated Pub/Sub push, no committed cloud credentials. Shared demo login is not a multi-user production authorization system. A public or shared demo may incur costs. Model summaries and transcription may be inaccurate. Retryable API failures requeue the asset; permanent failures set FAILED. Stale claims are recoverable. Local and cloud databases are separate. No real AI processing is claimed for LOCAL.
 
-## Test evidence (fill in after running)
-- Local Docker health: [result / screenshot]
-- Upload and processing statuses: [result / screenshot]
-- Unsupported file rejection: [result / screenshot]
-- Cloud JPEG/PDF/audio processing: [result / screenshot]
-- Semantic and cross-modal search: [result / screenshot]
-- CI/CD build and live URL: [result / screenshot]
-- AI chat log: [unedited shared link]
+## For the Live Website:
+Username: demo
+Password: SmartAssetWebsite123
+
+Worker URL: https://ai-worker-gxcos7xfxq-uc.a.run.app
 
 ## AI use
-ChatGPT assisted with the starter implementation and instructions. [Describe your own changes, tests and verification; do not claim tests you did not run.]
+ChatGPT assisted with the starter implementation and instructions. I asked it to give me a step by step guide for the project and explain what I am doing.
