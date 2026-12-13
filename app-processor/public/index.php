@@ -1,11 +1,11 @@
-<?php
+﻿<?php
 require_once __DIR__.'/../shared/Common.php';
 requireDemoAccess();
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart Asset Manager</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multimodal Smart Asset Manager</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"></head>
 <body class="bg-light"><main class="container py-4">
-<header class="bg-dark text-white rounded p-4 mb-4"><h1 class="h2">Smart Asset Manager</h1><p class="mb-0">Upload, analyze and discover media assets.</p><span class="badge bg-info text-dark mt-2"><?=mode()==='LOCAL'?'LOCAL · Simulated AI':'CLOUD · Vertex AI'?></span></header>
+<header class="bg-dark text-white rounded p-4 mb-4"><h1 class="h2">Multimodal Smart Asset Manager</h1><p class="mb-0">Upload, analyze and discover media assets.</p><span class="badge bg-info text-dark mt-2"><?=mode()==='LOCAL'?'LOCAL Â· Simulated AI':'CLOUD Â· Vertex AI'?></span></header>
 <div class="alert alert-info">Demo only: use non-sensitive sample files. JPEG, PNG, PDF, MP3 or WAV, up to 10 MB.</div>
 <section class="card mb-3"><div class="card-body"><h2 class="h5">Upload an asset</h2><form id="uploadForm" class="row g-2"><div class="col-md-9"><input class="form-control" type="file" name="asset" required></div><div class="col-md-3 d-grid"><button class="btn btn-primary">Upload</button></div></form><div id="uploadMessage" role="status" class="mt-2"></div></div></section>
 <section class="card mb-4"><div class="card-body"><h2 class="h5">Find similar assets</h2><form id="searchForm" class="row g-2"><div class="col-lg-4"><input class="form-control" name="q" maxlength="100" placeholder="e.g. orange cat on grass"></div><div class="col-lg-3"><input class="form-control" type="file" name="query_image" accept="image/jpeg,image/png"></div><div class="col-lg-3"><select class="form-select" name="kind"><option value="multi">Cross-modal search</option><option value="text">Semantic text search</option></select></div><div class="col-lg-2 d-grid"><button class="btn btn-dark">Search</button></div></form><div id="searchMessage" role="status" class="mt-2"></div></div></section>
@@ -22,6 +22,7 @@ rows.forEach(a=>{let row=$('<tr>'), name=$('<td>').text(a.filename); if(a.simila
 $('#details').on('show.bs.modal',()=>modalOpen=true).on('hidden.bs.modal',()=>modalOpen=false);
 function load(){if(searching||modalOpen)return;const e=epoch;$.getJSON('status.php').done(rows=>{if(!searching&&!modalOpen&&e===epoch)render(rows);}).fail(x=>{if(!searching)message('#searchMessage',error(x),true);});}
 $('#uploadForm').on('submit',function(e){e.preventDefault();const f=this,b=$(f).find('button').prop('disabled',true);$.ajax({url:'upload.php',type:'POST',data:new FormData(f),processData:false,contentType:false}).done(()=>{message('#uploadMessage','Upload accepted; queued for background processing.');f.reset();load();}).fail(x=>message('#uploadMessage',error(x),true)).always(()=>b.prop('disabled',false));});
-$('#searchForm').on('submit',function(e){e.preventDefault();searching=true;let current=++epoch;$('#reset').removeClass('d-none');message('#searchMessage','Searching…');$.ajax({url:'search.php',type:'POST',data:new FormData(this),processData:false,contentType:false}).done(rows=>{if(current===epoch){render(rows);message('#searchMessage',rows.length+' ranked matches.');}}).fail(x=>{if(current===epoch)message('#searchMessage',error(x),true);});});
+$('#searchForm').on('submit',function(e){e.preventDefault();searching=true;let current=++epoch;$('#reset').removeClass('d-none');message('#searchMessage','Searchingâ€¦');$.ajax({url:'search.php',type:'POST',data:new FormData(this),processData:false,contentType:false}).done(rows=>{if(current===epoch){render(rows);message('#searchMessage',rows.length+' ranked matches.');}}).fail(x=>{if(current===epoch)message('#searchMessage',error(x),true);});});
 $('#reset').on('click',()=>{epoch++;searching=false;$('#searchForm')[0].reset();$('#reset').addClass('d-none');$('#searchMessage').empty();load();});load();setInterval(load,3000);});
 </script></body></html>
+
